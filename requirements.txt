@@ -1,0 +1,16 @@
+langchain 
+langchain-community 
+langchain-openai 
+langchain-text-splitters 
+langchain-core 
+faiss-cpu 
+sentence-transformers 
+sqlalchemy 
+pandas 
+plotly 
+streamlit 
+python-dotenv 
+pydantic 
+openai 
+sqlparse 
+sqlite-utils
