@@ -14,3 +14,7 @@ pydantic
 openai 
 sqlparse 
 sqlite-utils
+faker
+networkx
+slqglot
+loguru
