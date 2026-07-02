@@ -85,3 +85,136 @@ CREATE TABLE Stores (
 
 );
 
+-- =========================================================
+-- Products
+-- =========================================================
+
+CREATE TABLE Products (
+
+    product_id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    product_name TEXT NOT NULL,
+
+    category_id INTEGER NOT NULL,
+
+    supplier_id INTEGER NOT NULL,
+
+    brand TEXT,
+
+    sku TEXT NOT NULL UNIQUE,
+
+    unit_price REAL NOT NULL
+        CHECK(unit_price > 0),
+
+    cost_price REAL NOT NULL
+        CHECK(cost_price > 0),
+
+    is_active INTEGER NOT NULL DEFAULT 1
+        CHECK(is_active IN (0,1)),
+
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY(category_id)
+        REFERENCES Categories(category_id),
+
+    FOREIGN KEY(supplier_id)
+        REFERENCES Suppliers(supplier_id)
+
+);
+
+-- =========================================================
+-- Customers
+-- =========================================================
+
+CREATE TABLE Customers (
+
+    customer_id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    first_name TEXT NOT NULL,
+
+    last_name TEXT NOT NULL,
+
+    email TEXT UNIQUE,
+
+    phone TEXT UNIQUE,
+
+    gender TEXT
+        CHECK(gender IN ('Male','Female','Other')),
+
+    date_of_birth DATE,
+
+    region_id INTEGER NOT NULL,
+
+    registration_date DATE NOT NULL,
+
+    loyalty_points INTEGER DEFAULT 0
+        CHECK(loyalty_points >= 0),
+
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY(region_id)
+        REFERENCES Regions(region_id)
+
+);
+
+-- =========================================================
+-- Employees
+-- =========================================================
+
+CREATE TABLE Employees (
+
+    employee_id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    first_name TEXT NOT NULL,
+
+    last_name TEXT NOT NULL,
+
+    email TEXT UNIQUE,
+
+    phone TEXT UNIQUE,
+
+    designation TEXT NOT NULL
+        CHECK(designation IN
+        (
+        'Cashier',
+        'Sales Executive',
+        'Store Manager',
+        'Inventory Manager'
+        )),
+
+    salary REAL
+        CHECK(salary > 0),
+
+    hire_date DATE NOT NULL,
+
+    store_id INTEGER NOT NULL,
+
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY(store_id)
+        REFERENCES Stores(store_id)
+
+);
+
+-- =========================================================
+-- Indexes
+-- =========================================================
+
+CREATE INDEX idx_products_category
+ON Products(category_id);
+
+CREATE INDEX idx_products_supplier
+ON Products(supplier_id);
+
+CREATE INDEX idx_customers_region
+ON Customers(region_id);
+
+CREATE INDEX idx_employees_store
+ON Employees(store_id);
+
