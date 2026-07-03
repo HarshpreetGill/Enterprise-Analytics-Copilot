@@ -428,3 +428,88 @@ ON Payments(order_id);
 
 CREATE INDEX if not exists idx_returns_orderitem
 ON Returns(order_item_id);
+
+-- =========================================================
+-- Promotions
+-- =========================================================
+
+CREATE TABLE Promotions (
+
+    promotion_id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    promotion_name TEXT NOT NULL,
+
+    discount_percent REAL NOT NULL
+        CHECK(discount_percent BETWEEN 0 AND 100),
+
+    start_date DATE NOT NULL,
+
+    end_date DATE NOT NULL,
+
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+
+);
+
+-- =========================================================
+-- PromotionProducts
+-- =========================================================
+
+CREATE TABLE PromotionProducts (
+
+    promotion_product_id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    promotion_id INTEGER NOT NULL,
+
+    product_id INTEGER NOT NULL,
+
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY(promotion_id)
+        REFERENCES Promotions(promotion_id),
+
+    FOREIGN KEY(product_id)
+        REFERENCES Products(product_id),
+
+    UNIQUE(promotion_id, product_id)
+
+);
+
+-- =========================================================
+-- SalesTargets
+-- =========================================================
+
+CREATE TABLE SalesTargets (
+
+    target_id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    employee_id INTEGER NOT NULL,
+
+    target_month DATE NOT NULL,
+
+    target_amount REAL NOT NULL
+        CHECK(target_amount >= 0),
+
+    achieved_amount REAL DEFAULT 0
+        CHECK(achieved_amount >= 0),
+
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY(employee_id)
+        REFERENCES Employees(employee_id)
+
+);
+
+CREATE INDEX IF NOT EXISTS idx_sales_targets_employee
+ON SalesTargets(employee_id);
+
+CREATE INDEX IF NOT EXISTS idx_promotion_products_product
+ON PromotionProducts(product_id);
+
+CREATE INDEX IF NOT EXISTS idx_promotion_products_promotion
+ON PromotionProducts(promotion_id);
