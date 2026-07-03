@@ -7,7 +7,7 @@
 
 PRAGMA foreign_keys = ON;
 
-CREATE TABLE Regions (
+CREATE TABLE if not exists Regions (
 
     region_id INTEGER PRIMARY KEY AUTOINCREMENT,
 
@@ -21,7 +21,7 @@ CREATE TABLE Regions (
 
 );
 
-CREATE TABLE Categories (
+CREATE TABLE if not exists Categories (
 
     category_id INTEGER PRIMARY KEY AUTOINCREMENT,
 
@@ -31,7 +31,7 @@ CREATE TABLE Categories (
 
 );
 
-CREATE TABLE Suppliers (
+CREATE TABLE if not exists Suppliers (
 
     supplier_id INTEGER PRIMARY KEY AUTOINCREMENT,
 
@@ -51,7 +51,7 @@ CREATE TABLE Suppliers (
 
 );
 
-CREATE TABLE Warehouses (
+CREATE TABLE if not exists Warehouses (
 
     warehouse_id INTEGER PRIMARY KEY AUTOINCREMENT,
 
@@ -65,7 +65,7 @@ CREATE TABLE Warehouses (
 
 );
 
-CREATE TABLE Stores (
+CREATE TABLE if not exists Stores (
 
     store_id INTEGER PRIMARY KEY AUTOINCREMENT,
 
@@ -89,7 +89,7 @@ CREATE TABLE Stores (
 -- Products
 -- =========================================================
 
-CREATE TABLE Products (
+CREATE TABLE IF NOT EXISTS Products (
 
     product_id INTEGER PRIMARY KEY AUTOINCREMENT,
 
@@ -128,7 +128,7 @@ CREATE TABLE Products (
 -- Customers
 -- =========================================================
 
-CREATE TABLE Customers (
+CREATE TABLE IF NOT EXISTS Customers (
 
     customer_id INTEGER PRIMARY KEY AUTOINCREMENT,
 
@@ -165,7 +165,7 @@ CREATE TABLE Customers (
 -- Employees
 -- =========================================================
 
-CREATE TABLE Employees (
+CREATE TABLE IF NOT EXISTS Employees (
 
     employee_id INTEGER PRIMARY KEY AUTOINCREMENT,
 
@@ -206,15 +206,107 @@ CREATE TABLE Employees (
 -- Indexes
 -- =========================================================
 
-CREATE INDEX idx_products_category
+CREATE INDEX IF NOT EXISTS idx_products_category
 ON Products(category_id);
 
-CREATE INDEX idx_products_supplier
+CREATE INDEX IF NOT EXISTS idx_products_supplier
 ON Products(supplier_id);
 
-CREATE INDEX idx_customers_region
+CREATE INDEX IF NOT EXISTS idx_customers_region
 ON Customers(region_id);
 
-CREATE INDEX idx_employees_store
+CREATE INDEX IF NOT EXISTS idx_employees_store
 ON Employees(store_id);
 
+
+-- =========================================================
+-- Inventory 
+-- Inventory represents the stock of a specific product in a specific warehouse.
+-- =========================================================
+
+CREATE TABLE Inventory (
+
+    inventory_id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    warehouse_id INTEGER NOT NULL,
+
+    product_id INTEGER NOT NULL,
+
+    quantity_available INTEGER NOT NULL
+        CHECK(quantity_available >= 0),
+
+    reorder_level INTEGER NOT NULL
+        CHECK(reorder_level >= 0),
+
+    last_updated DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY(warehouse_id)
+        REFERENCES Warehouses(warehouse_id),
+
+    FOREIGN KEY(product_id)
+        REFERENCES Products(product_id)
+);
+
+-- =========================================================
+-- Orders
+-- =========================================================
+
+CREATE TABLE Orders (
+
+    order_id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    customer_id INTEGER NOT NULL,
+
+    employee_id INTEGER NOT NULL,
+
+    store_id INTEGER NOT NULL,
+
+    order_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    total_amount REAL NOT NULL
+        CHECK(total_amount >= 0),
+
+    order_status TEXT NOT NULL
+        CHECK(order_status IN
+        (
+            'Pending',
+            'Completed',
+            'Cancelled',
+            'Returned'
+        )),
+
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY(customer_id)
+        REFERENCES Customers(customer_id),
+
+    FOREIGN KEY(employee_id)
+        REFERENCES Employees(employee_id),
+
+    FOREIGN KEY(store_id)
+        REFERENCES Stores(store_id)
+);
+
+CREATE INDEX if not exists idx_inventory_product
+ON Inventory(product_id);
+
+CREATE INDEX if not exists idx_inventory_warehouse
+ON Inventory(warehouse_id);
+
+CREATE INDEX if not exists idx_orders_customer
+ON Orders(customer_id);
+
+CREATE INDEX if not exists idx_orders_employee
+ON Orders(employee_id);
+
+CREATE INDEX if not exists idx_orders_store
+ON Orders(store_id);
+
+CREATE INDEX if not exists idx_orders_date
+ON Orders(order_date);

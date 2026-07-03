@@ -1,30 +1,31 @@
 import sqlite3
+import sys
 from pathlib import Path
 
-# Project root
-PROJECT_ROOT = Path(__file__).resolve().parent
+# Allow imports from src
+sys.path.append(str(Path(__file__).resolve().parent.parent / "src"))
 
-DB_PATH = PROJECT_ROOT / "company.db"
-SCHEMA_PATH = PROJECT_ROOT / "schema.sql"
-
+from enterprise_analytics_copilot.config.settings import (
+    DATABASE_PATH,
+    SCHEMA_PATH,
+)
 
 def create_database():
+    if DATABASE_PATH.exists():
+        DATABASE_PATH.unlink()
+        print("Old database deleted.")
 
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DATABASE_PATH)
 
     with open(SCHEMA_PATH, "r", encoding="utf-8") as f:
-
         schema = f.read()
 
     conn.executescript(schema)
 
     conn.commit()
-
     conn.close()
 
     print("Database created successfully!")
 
-
 if __name__ == "__main__":
-
     create_database()
