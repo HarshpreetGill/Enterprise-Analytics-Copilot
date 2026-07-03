@@ -14,3 +14,8 @@ SELECT * FROM Customers;
 
 SELECT * FROM Employees;
 
+SELECT * FROM OrderItems;
+
+SELECT * FROM Payments;
+
+SELECT * FROM Returns;

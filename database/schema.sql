@@ -310,3 +310,121 @@ ON Orders(store_id);
 
 CREATE INDEX if not exists idx_orders_date
 ON Orders(order_date);
+
+-- =========================================================
+-- OrderItems
+-- =========================================================
+
+CREATE TABLE OrderItems (
+
+    order_item_id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    order_id INTEGER NOT NULL,
+
+    product_id INTEGER NOT NULL,
+
+    quantity INTEGER NOT NULL
+        CHECK(quantity > 0),
+
+    unit_price REAL NOT NULL
+        CHECK(unit_price >= 0),
+
+    discount REAL DEFAULT 0
+        CHECK(discount >= 0),
+
+    subtotal REAL NOT NULL
+        CHECK(subtotal >= 0),
+
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY(order_id)
+        REFERENCES Orders(order_id),
+
+    FOREIGN KEY(product_id)
+        REFERENCES Products(product_id)
+
+);
+
+-- =========================================================
+-- Payments
+-- =========================================================
+
+CREATE TABLE Payments (
+
+    payment_id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    order_id INTEGER NOT NULL,
+
+    payment_method TEXT NOT NULL
+        CHECK(payment_method IN
+        (
+            'Cash',
+            'Card',
+            'UPI',
+            'Net Banking'
+        )),
+
+    payment_status TEXT NOT NULL
+        CHECK(payment_status IN
+        (
+            'Pending',
+            'Completed',
+            'Failed',
+            'Refunded'
+        )),
+
+    payment_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    transaction_reference TEXT UNIQUE,
+
+    amount REAL NOT NULL
+        CHECK(amount >= 0),
+
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY(order_id)
+        REFERENCES Orders(order_id)
+
+);
+
+-- =========================================================
+-- Returns
+-- =========================================================
+
+CREATE TABLE Returns (
+
+    return_id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    order_item_id INTEGER NOT NULL,
+
+    return_date DATE NOT NULL,
+
+    reason TEXT,
+
+    refund_amount REAL
+        CHECK(refund_amount >= 0),
+
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY(order_item_id)
+        REFERENCES OrderItems(order_item_id)
+
+);
+
+CREATE INDEX if not exists idx_orderitems_order
+ON OrderItems(order_id);
+
+CREATE INDEX if not exists  idx_orderitems_product
+ON OrderItems(product_id);
+
+CREATE INDEX if not exists idx_payments_order
+ON Payments(order_id);
+
+CREATE INDEX if not exists idx_returns_orderitem
+ON Returns(order_item_id);
